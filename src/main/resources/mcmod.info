@@ -1,0 +1,17 @@
+[
+  {
+    "modid": "${modId}",
+    "name": "Name",
+    "description": "Configure items to act like blocks.",
+    "version": "${modVersion}",
+    "mcversion": "${mcVersion}",
+    "url": "",
+    "updateUrl": "",
+    "authorList": ["phantamanta44"],
+    "logoFile": "",
+    "screenshots": [],
+    "useDependencyInformation": true,
+    "dependencies": [],
+    "requiredMods": ["mixinbooter"]
+  }
+]

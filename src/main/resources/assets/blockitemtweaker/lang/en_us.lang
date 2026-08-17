@@ -1,0 +1,3 @@
+commands.blockitemtweaker.usage=/blockitemtweaker <reload>
+commands.blockitemtweaker.success=Successfully reloaded config.
+commands.blockitemtweaker.error=Encountered errors while reloading config; see game log for details.
