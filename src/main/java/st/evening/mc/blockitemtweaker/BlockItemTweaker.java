@@ -8,6 +8,7 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.fml.common.Mod;
+import net.minecraftforge.fml.common.event.FMLInitializationEvent;
 import net.minecraftforge.fml.common.event.FMLPreInitializationEvent;
 import net.minecraftforge.fml.common.event.FMLServerStartingEvent;
 import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
@@ -45,8 +46,12 @@ public class BlockItemTweaker {
         net.registerMessage(new S2CSyncBlockItemConfig.Handler(), S2CSyncBlockItemConfig.class, 0, Side.CLIENT);
         configManager = new BlockItemConfigManager(
                 event.getModConfigurationDirectory().toPath().resolve(BlockItemTweakerConsts.MOD_ID + ".json"));
-        configManager.load();
         MinecraftForge.EVENT_BUS.register(this);
+    }
+
+    @Mod.EventHandler
+    public void onInit(final FMLInitializationEvent event) {
+        configManager.load();
     }
 
     @Mod.EventHandler

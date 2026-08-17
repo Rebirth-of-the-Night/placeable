@@ -3,6 +3,8 @@ package st.evening.mc.blockitemtweaker;
 import com.google.gson.JsonSyntaxException;
 import net.minecraft.block.Block;
 import net.minecraft.block.state.IBlockState;
+import net.minecraft.init.Blocks;
+import net.minecraft.init.Items;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemBlock;
 import net.minecraft.util.ResourceLocation;
@@ -13,7 +15,7 @@ public enum ConfigUtils {
 
     public static Item loadItem(final String itemId) {
         final Item item = ForgeRegistries.ITEMS.getValue(new ResourceLocation(itemId));
-        if (item == null) {
+        if (item == null || item == Items.AIR) {
             throw new JsonSyntaxException("Unknown item: " + itemId);
         }
         return item;
@@ -30,7 +32,7 @@ public enum ConfigUtils {
 
     public static Block loadBlock(final String blockId) {
         final Block block = ForgeRegistries.BLOCKS.getValue(new ResourceLocation(blockId));
-        if (block == null) {
+        if (block == null || block == Blocks.AIR) {
             throw new JsonSyntaxException("Unknown block: " + blockId);
         }
         return block;
