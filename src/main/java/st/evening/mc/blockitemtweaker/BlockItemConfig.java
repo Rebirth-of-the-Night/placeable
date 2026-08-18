@@ -285,53 +285,57 @@ public class BlockItemConfig {
         }
 
         class HeldItem implements Entry {
-            public static HeldItem parse(final String blockId) {
-                return new HeldItem(ConfigUtils.loadBlockItem(blockId));
+            public static HeldItem parse(final String itemId) {
+                return new HeldItem(ConfigUtils.loadItem(itemId));
             }
 
             public static HeldItem parse(final JsonObject dto) {
-                return parse(JsonUtils.getString(dto, "block"));
+                return new HeldItem(ConfigUtils.loadItemOrBlockItem(dto));
             }
 
-            private final ItemBlock block;
+            private final Item item;
 
-            public HeldItem(final ItemBlock block) {
-                this.block = block;
+            public HeldItem(final Item item) {
+                this.item = item;
             }
 
             @Override
             public boolean tryPlace(final EntityPlayer player, final World world, final BlockPos pos,
                                     final EnumHand hand, final EnumFacing face,
                                     final float hitX, final float hitY, final float hitZ) {
-                if (!block.canPlaceBlockOnSide(world, pos, face, player, player.getHeldItem(hand))) return false;
-                return block.onItemUse(player, world, pos, hand, face, hitX, hitY, hitZ) == EnumActionResult.SUCCESS;
+                if (item instanceof ItemBlock) {
+                    if (!((ItemBlock) item).canPlaceBlockOnSide(world, pos, face, player, player.getHeldItem(hand))) {
+                        return false;
+                    }
+                }
+                return item.onItemUse(player, world, pos, hand, face, hitX, hitY, hitZ) == EnumActionResult.SUCCESS;
             }
 
             @Override
             public void writeToNetwork(final PacketBuffer buf) {
                 buf.writeByte(1);
-                buf.writeShort(Block.getIdFromBlock(block.getBlock()));
+                buf.writeShort(Item.getIdFromItem(item));
             }
 
             public static HeldItem readFromNetwork(final PacketBuffer buf) {
-                return new HeldItem(ConfigUtils.readBlockItemFromNetwork(buf.readShort()));
+                return new HeldItem(ConfigUtils.readItemFromNetwork(buf.readShort()));
             }
         }
 
         class SetItem implements Entry {
             public static SetItem parse(final JsonObject dto) {
                 return new SetItem(
-                        ConfigUtils.loadBlockItem(JsonUtils.getString(dto, "block")),
+                        ConfigUtils.loadItemOrBlockItem(dto),
                         dto.has("meta") ? JsonUtils.getInt(dto, "meta") : null);
             }
 
-            private final ItemBlock block;
+            private final Item item;
 
             @Nullable
             private final Integer meta;
 
-            public SetItem(final ItemBlock block, final @Nullable Integer meta) {
-                this.block = block;
+            public SetItem(final Item item, final @Nullable Integer meta) {
+                this.item = item;
                 this.meta = meta;
             }
 
@@ -339,20 +343,22 @@ public class BlockItemConfig {
             public boolean tryPlace(final EntityPlayer player, final World world, final BlockPos pos,
                                     final EnumHand hand, final EnumFacing face,
                                     final float hitX, final float hitY, final float hitZ) {
-                if (!block.canPlaceBlockOnSide(world, pos, face, player, player.getHeldItem(hand))) return false;
+                if (item instanceof ItemBlock) {
+                    if (!((ItemBlock) item).canPlaceBlockOnSide(world, pos, face, player, player.getHeldItem(hand))) {
+                        return false;
+                    }
+                }
                 boolean ok = false;
                 final ItemStack origStack = player.getHeldItem(hand);
                 try {
                     setHeldItemQuietly(player, hand,
-                            new ItemStack(block, origStack.getCount(), meta != null ? meta : origStack.getMetadata()));
-                    ok = block.onItemUse(player, world, pos, hand, face, hitX, hitY, hitZ) == EnumActionResult.SUCCESS;
+                            new ItemStack(item, origStack.getCount(), meta != null ? meta : origStack.getMetadata()));
+                    ok = item.onItemUse(player, world, pos, hand, face, hitX, hitY, hitZ) == EnumActionResult.SUCCESS;
                 } finally {
                     if (ok) {
                         final ItemStack newHeldItem = player.getHeldItem(hand);
-                        if (!newHeldItem.isEmpty()) {
-                            origStack.setCount(newHeldItem.getCount());
-                            setHeldItemQuietly(player, hand, origStack);
-                        }
+                        origStack.setCount(newHeldItem.getCount());
+                        setHeldItemQuietly(player, hand, origStack);
                     } else {
                         setHeldItemQuietly(player, hand, origStack);
                     }
@@ -376,7 +382,7 @@ public class BlockItemConfig {
             @Override
             public void writeToNetwork(final PacketBuffer buf) {
                 buf.writeByte(2);
-                buf.writeShort(Block.getIdFromBlock(block.getBlock()));
+                buf.writeShort(Item.getIdFromItem(item));
                 if (meta != null) {
                     buf.writeVarInt(1 | (meta << 1));
                 } else {
@@ -385,9 +391,9 @@ public class BlockItemConfig {
             }
 
             public static SetItem readFromNetwork(final PacketBuffer buf) {
-                final ItemBlock block = ConfigUtils.readBlockItemFromNetwork(buf.readShort());
+                final Item item = ConfigUtils.readItemFromNetwork(buf.readShort());
                 final int k = buf.readVarInt();
-                return new SetItem(block, k == 0 ? null : (k >>> 1));
+                return new SetItem(item, k == 0 ? null : (k >>> 1));
             }
         }
     }

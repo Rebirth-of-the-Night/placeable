@@ -1,12 +1,13 @@
 package st.evening.mc.blockitemtweaker;
 
+import com.google.gson.JsonObject;
 import com.google.gson.JsonSyntaxException;
 import net.minecraft.block.Block;
 import net.minecraft.block.state.IBlockState;
 import net.minecraft.init.Blocks;
 import net.minecraft.init.Items;
 import net.minecraft.item.Item;
-import net.minecraft.item.ItemBlock;
+import net.minecraft.util.JsonUtils;
 import net.minecraft.util.ResourceLocation;
 import net.minecraftforge.fml.common.registry.ForgeRegistries;
 
@@ -38,29 +39,23 @@ public enum ConfigUtils {
         return block;
     }
 
-    public static ItemBlock loadBlockItem(final String blockId) {
-        final Block block = loadBlock(blockId);
-        final Item item = Item.getItemFromBlock(block);
-        if (!(item instanceof ItemBlock)) {
-            throw new IllegalStateException("Block has no associated block item: " + block.getRegistryName());
-        }
-        return (ItemBlock) item;
-    }
-
-    public static ItemBlock readBlockItemFromNetwork(final short blockId) {
-        final Block block = Block.getBlockById(blockId);
-        //noinspection ConstantValue
-        if (block == null) {
-            throw new IllegalStateException("Unknown block ID: " + blockId);
-        }
-        final Item item = Item.getItemFromBlock(block);
-        if (!(item instanceof ItemBlock)) {
-            throw new IllegalStateException("Block has no associated block item: " + block.getRegistryName());
-        }
-        return (ItemBlock) item;
-    }
-
     public static IBlockState readBlockStateFromNetwork(final int stateId) {
         return Block.getStateById(stateId); // this just throws NPE if the block doesn't exist... oh well
+    }
+
+    public static Item loadItemOrBlockItem(final JsonObject dto) {
+        if (dto.has("block")) {
+            if (dto.has("item")) throw new JsonSyntaxException("Only one of \"block\" or \"item\" should be present!");
+            final Block block = loadBlock(JsonUtils.getString(dto, "block"));
+            final Item item = Item.getItemFromBlock(block);
+            if (item == Items.AIR) {
+                throw new JsonSyntaxException("Block has no associated item: " + block.getRegistryName());
+            }
+            return item;
+        } else if (dto.has("item")) {
+            return loadItem(JsonUtils.getString(dto, "item"));
+        } else {
+            throw new JsonSyntaxException("Expected a \"block\" or \"item\"!");
+        }
     }
 }
