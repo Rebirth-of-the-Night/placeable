@@ -18,9 +18,19 @@ preludeBuild {
             mappingsVersion = "39"
         }
     }
+    dependencies {
+        mixinBooterVersion = "10.7"
+    }
     presets {
         mixin {
             enable = true
+            mixinConfigs = emptyList()
         }
     }
+}
+
+dependencies {
+    annotationProcessor("org.ow2.asm:asm-debug-all:5.2")
+    annotationProcessor("com.google.guava:guava:32.1.2-jre")
+    annotationProcessor("com.google.code.gson:gson:2.8.9")
 }
