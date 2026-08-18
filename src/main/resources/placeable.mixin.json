@@ -1,0 +1,8 @@
+{
+  "package": "st.evening.mc.placeable.mixin",
+  "refmap": "mixins.placeable.refmap.json",
+  "required": true,
+  "mixins": [
+    "ItemStackMixin"
+  ]
+}

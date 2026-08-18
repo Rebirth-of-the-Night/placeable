@@ -1,4 +1,4 @@
-package st.evening.mc.blockitemtweaker;
+package st.evening.mc.placeable;
 
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.network.NetHandlerPlayServer;
@@ -17,17 +17,17 @@ import net.minecraftforge.fml.common.network.NetworkRegistry;
 import net.minecraftforge.fml.common.network.simpleimpl.SimpleNetworkWrapper;
 import net.minecraftforge.fml.relauncher.Side;
 
-@Mod(modid = BlockItemTweakerConsts.MOD_ID, version = BlockItemTweakerConsts.VERSION, useMetadata = true)
-public class BlockItemTweaker {
+@Mod(modid = PlaceableConsts.MOD_ID, version = PlaceableConsts.VERSION, useMetadata = true)
+public class Placeable {
     private static final SimpleNetworkWrapper net = NetworkRegistry.INSTANCE
-            .newSimpleChannel(BlockItemTweakerConsts.MOD_ID);
+            .newSimpleChannel(PlaceableConsts.MOD_ID);
 
     @SuppressWarnings("NotNullFieldNotInitialized")
     @Mod.Instance
-    public static BlockItemTweaker INSTANCE;
+    public static Placeable INSTANCE;
 
     @SuppressWarnings("NotNullFieldNotInitialized")
-    private BlockItemConfigManager configManager;
+    private ConfigManager configManager;
 
     public boolean reloadConfig() {
         return configManager.load();
@@ -37,15 +37,15 @@ public class BlockItemTweaker {
         configManager.broadcastSync(net);
     }
 
-    public void receiveConfigSync(BlockItemConfig data) {
+    public void receiveConfigSync(PlaceableConfig data) {
         configManager.receiveSync(data);
     }
 
     @Mod.EventHandler
     public void onPreInit(final FMLPreInitializationEvent event) {
-        net.registerMessage(new S2CSyncBlockItemConfig.Handler(), S2CSyncBlockItemConfig.class, 0, Side.CLIENT);
-        configManager = new BlockItemConfigManager(
-                event.getModConfigurationDirectory().toPath().resolve(BlockItemTweakerConsts.MOD_ID + ".json"));
+        net.registerMessage(new S2CSyncConfig.Handler(), S2CSyncConfig.class, 0, Side.CLIENT);
+        configManager = new ConfigManager(
+                event.getModConfigurationDirectory().toPath().resolve(PlaceableConsts.MOD_ID + ".json"));
         MinecraftForge.EVENT_BUS.register(this);
     }
 
@@ -56,7 +56,7 @@ public class BlockItemTweaker {
 
     @Mod.EventHandler
     public void onServerStart(final FMLServerStartingEvent event) {
-        event.registerServerCommand(new BlockItemCommand());
+        event.registerServerCommand(new PlaceableCommand());
     }
 
     @SubscribeEvent
@@ -72,7 +72,7 @@ public class BlockItemTweaker {
     // called from ItemStackMixin
     public boolean handleItemUse(final EntityPlayer player, final World world, final BlockPos pos, final EnumHand hand,
                                  final EnumFacing face, final float hitX, final float hitY, final float hitZ) {
-        final BlockItemConfig.Entry entry = configManager.getConfig().findEntry(
+        final PlaceableConfig.Entry entry = configManager.getConfig().findEntry(
                 player.getHeldItem(hand), player.isSneaking());
         return entry != null && entry.tryPlace(player, world, pos, hand, face, hitX, hitY, hitZ);
     }

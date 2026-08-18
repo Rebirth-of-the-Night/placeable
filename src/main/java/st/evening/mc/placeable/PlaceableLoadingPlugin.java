@@ -1,4 +1,4 @@
-package st.evening.mc.blockitemtweaker;
+package st.evening.mc.placeable;
 
 import net.minecraftforge.fml.relauncher.IFMLLoadingPlugin;
 import org.jspecify.annotations.Nullable;
@@ -8,7 +8,7 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 
-public class BlockItemTweakerLoadingPlugin implements IFMLLoadingPlugin, IEarlyMixinLoader {
+public class PlaceableLoadingPlugin implements IFMLLoadingPlugin, IEarlyMixinLoader {
     @Override
     public String[] getASMTransformerClass() {
         return new String[0];
@@ -37,6 +37,6 @@ public class BlockItemTweakerLoadingPlugin implements IFMLLoadingPlugin, IEarlyM
 
     @Override
     public List<String> getMixinConfigs() {
-        return Collections.singletonList("blockitemtweaker.mixin.json");
+        return Collections.singletonList("placeable.mixin.json");
     }
 }

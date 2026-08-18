@@ -2,14 +2,14 @@ plugins {
     id("st.evening.mc.prelude.build") version "1.0.0"
 }
 
-group = "st.evening.mc.blockitemtweaker"
-version = "1.0.0"
+group = "st.evening.mc.placeable"
+version = "1.0.1"
 
 preludeBuild {
-    modId = "blockitemtweaker"
+    modId = "placeable"
     mod {
-        constantsClass = "BlockItemTweakerConsts"
-        loadingPluginClass = "BlockItemTweakerLoadingPlugin"
+        constantsClass = "PlaceableConsts"
+        loadingPluginClass = "PlaceableLoadingPlugin"
     }
     minecraft {
         mcVersion = "1.12.2"

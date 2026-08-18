@@ -1,4 +1,4 @@
-package st.evening.mc.blockitemtweaker;
+package st.evening.mc.placeable;
 
 import com.google.gson.JsonObject;
 import com.google.gson.JsonSyntaxException;

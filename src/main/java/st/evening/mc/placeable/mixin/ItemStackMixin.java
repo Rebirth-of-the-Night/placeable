@@ -1,4 +1,4 @@
-package st.evening.mc.blockitemtweaker.mixin;
+package st.evening.mc.placeable.mixin;
 
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.item.ItemStack;
@@ -11,7 +11,7 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
-import st.evening.mc.blockitemtweaker.BlockItemTweaker;
+import st.evening.mc.placeable.Placeable;
 
 @Mixin(ItemStack.class)
 public class ItemStackMixin {
@@ -25,7 +25,7 @@ public class ItemStackMixin {
     public void onItemUse(final EntityPlayer playerIn, final World worldIn, final BlockPos pos, final EnumHand hand,
                           final EnumFacing side, final float hitX, final float hitY, final float hitZ,
                           final CallbackInfoReturnable<EnumActionResult> ci) {
-        if (BlockItemTweaker.INSTANCE.handleItemUse(playerIn, worldIn, pos, hand, side, hitX, hitY, hitZ)) {
+        if (Placeable.INSTANCE.handleItemUse(playerIn, worldIn, pos, hand, side, hitX, hitY, hitZ)) {
             ci.setReturnValue(EnumActionResult.SUCCESS);
         }
     }

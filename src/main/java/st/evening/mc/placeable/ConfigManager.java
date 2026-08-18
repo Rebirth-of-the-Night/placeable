@@ -1,4 +1,4 @@
-package st.evening.mc.blockitemtweaker;
+package st.evening.mc.placeable;
 
 import com.google.gson.JsonElement;
 import com.google.gson.JsonParser;
@@ -13,16 +13,16 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 
-public class BlockItemConfigManager {
-    private static final Logger logger = LogManager.getLogger(BlockItemTweakerConsts.MOD_ID + "-config");
+public class ConfigManager {
+    private static final Logger logger = LogManager.getLogger(PlaceableConsts.MOD_ID + "-config");
     private static final JsonParser jsonParser = new JsonParser();
 
     private final Path configFile;
-    private final BlockItemConfig config = new BlockItemConfig();
+    private final PlaceableConfig config = new PlaceableConfig();
     @Nullable
-    private BlockItemConfig syncedConfig = null;
+    private PlaceableConfig syncedConfig = null;
 
-    public BlockItemConfigManager(final Path configFile) {
+    public ConfigManager(final Path configFile) {
         this.configFile = configFile;
     }
 
@@ -44,15 +44,15 @@ public class BlockItemConfigManager {
 
     public void sendSync(final SimpleNetworkWrapper net, final EntityPlayerMP player) {
         logger.info("Syncing config to client: {}", player.getName());
-        net.sendTo(new S2CSyncBlockItemConfig(config), player);
+        net.sendTo(new S2CSyncConfig(config), player);
     }
 
     public void broadcastSync(final SimpleNetworkWrapper net) {
         logger.info("Syncing config to all clients...");
-        net.sendToAll(new S2CSyncBlockItemConfig(config));
+        net.sendToAll(new S2CSyncConfig(config));
     }
 
-    public void receiveSync(final BlockItemConfig syncedConfig) {
+    public void receiveSync(final PlaceableConfig syncedConfig) {
         logger.info("Syncing config from server...");
         this.syncedConfig = syncedConfig;
     }
@@ -62,7 +62,7 @@ public class BlockItemConfigManager {
         syncedConfig = null;
     }
 
-    public BlockItemConfig getConfig() {
+    public PlaceableConfig getConfig() {
         return syncedConfig != null ? syncedConfig : config;
     }
 }

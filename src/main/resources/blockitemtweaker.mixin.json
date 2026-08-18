@@ -1,8 +1,0 @@
-{
-  "package": "st.evening.mc.blockitemtweaker.mixin",
-  "refmap": "mixins.blockitemtweaker.refmap.json",
-  "required": true,
-  "mixins": [
-    "ItemStackMixin"
-  ]
-}

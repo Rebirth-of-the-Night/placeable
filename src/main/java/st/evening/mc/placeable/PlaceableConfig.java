@@ -1,4 +1,4 @@
-package st.evening.mc.blockitemtweaker;
+package st.evening.mc.placeable;
 
 import com.google.common.base.Optional;
 import com.google.gson.JsonElement;
@@ -34,7 +34,7 @@ import java.util.Map;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
-public class BlockItemConfig {
+public class PlaceableConfig {
     private static final Pattern itemIdPattern = Pattern.compile("((?:[^:]+:)?[^:]+)(?::(\\d+))?");
 
     public final Map<Item, SubMap> normalEntries = new IdentityHashMap<>();
@@ -52,7 +52,7 @@ public class BlockItemConfig {
 
     @Nullable
     private static Entry findEntry(final Map<Item, SubMap> entries, final ItemStack stack) {
-        final BlockItemConfig.SubMap subMap = entries.get(stack.getItem());
+        final PlaceableConfig.SubMap subMap = entries.get(stack.getItem());
         return subMap != null ? subMap.findEntry(stack.getMetadata()) : null;
     }
 
@@ -81,12 +81,12 @@ public class BlockItemConfig {
             try {
                 final Item item = ConfigUtils.loadItem(itemIdMatcher.group(1));
                 final String metaString = itemIdMatcher.group(2);
-                final BlockItemConfig.SubMap subMap = entries.computeIfAbsent(item, k -> new BlockItemConfig.SubMap());
+                final PlaceableConfig.SubMap subMap = entries.computeIfAbsent(item, k -> new PlaceableConfig.SubMap());
                 if (metaString != null) {
                     subMap.metaEntries.put(
-                            Integer.parseInt(metaString, 10), BlockItemConfig.Entry.parse(datumDto.getValue()));
+                            Integer.parseInt(metaString, 10), PlaceableConfig.Entry.parse(datumDto.getValue()));
                 } else {
-                    subMap.wildcardEntry = BlockItemConfig.Entry.parse(datumDto.getValue());
+                    subMap.wildcardEntry = PlaceableConfig.Entry.parse(datumDto.getValue());
                 }
             } catch (final JsonSyntaxException e) {
                 logger.warn("Could not load entry for item: {}", datumDto.getKey(), e);
@@ -109,15 +109,15 @@ public class BlockItemConfig {
         }
     }
 
-    public static BlockItemConfig readFromNetwork(final PacketBuffer buf) {
-        final BlockItemConfig result = new BlockItemConfig();
+    public static PlaceableConfig readFromNetwork(final PacketBuffer buf) {
+        final PlaceableConfig result = new PlaceableConfig();
         for (int i = buf.readVarInt(); i > 0; i--) {
             result.normalEntries.put(
-                    ConfigUtils.readItemFromNetwork(buf.readShort()), BlockItemConfig.SubMap.readFromNetwork(buf));
+                    ConfigUtils.readItemFromNetwork(buf.readShort()), PlaceableConfig.SubMap.readFromNetwork(buf));
         }
         for (int i = buf.readVarInt(); i > 0; i--) {
             result.sneakingEntries.put(
-                    ConfigUtils.readItemFromNetwork(buf.readShort()), BlockItemConfig.SubMap.readFromNetwork(buf));
+                    ConfigUtils.readItemFromNetwork(buf.readShort()), PlaceableConfig.SubMap.readFromNetwork(buf));
         }
         return result;
     }
@@ -130,7 +130,7 @@ public class BlockItemConfig {
 
         @Nullable
         public Entry findEntry(final int meta) {
-            final BlockItemConfig.Entry entry = metaEntries.get(meta);
+            final PlaceableConfig.Entry entry = metaEntries.get(meta);
             //noinspection ConstantValue
             return entry != null ? entry : wildcardEntry;
         }
