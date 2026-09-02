@@ -303,10 +303,9 @@ public class PlaceableConfig {
             public boolean tryPlace(final EntityPlayer player, final World world, final BlockPos pos,
                                     final EnumHand hand, final EnumFacing face,
                                     final float hitX, final float hitY, final float hitZ) {
-                if (item instanceof ItemBlock) {
-                    if (!((ItemBlock) item).canPlaceBlockOnSide(world, pos, face, player, player.getHeldItem(hand))) {
-                        return false;
-                    }
+                if (world.isRemote && item instanceof ItemBlock
+                        && !((ItemBlock) item).canPlaceBlockOnSide(world, pos, face, player, player.getHeldItem(hand))) {
+                    return false;
                 }
                 return item.onItemUse(player, world, pos, hand, face, hitX, hitY, hitZ) == EnumActionResult.SUCCESS;
             }
@@ -343,10 +342,9 @@ public class PlaceableConfig {
             public boolean tryPlace(final EntityPlayer player, final World world, final BlockPos pos,
                                     final EnumHand hand, final EnumFacing face,
                                     final float hitX, final float hitY, final float hitZ) {
-                if (item instanceof ItemBlock) {
-                    if (!((ItemBlock) item).canPlaceBlockOnSide(world, pos, face, player, player.getHeldItem(hand))) {
-                        return false;
-                    }
+                if (world.isRemote && item instanceof ItemBlock
+                        && !((ItemBlock) item).canPlaceBlockOnSide(world, pos, face, player, player.getHeldItem(hand))) {
+                    return false;
                 }
                 boolean ok = false;
                 final ItemStack origStack = player.getHeldItem(hand);
